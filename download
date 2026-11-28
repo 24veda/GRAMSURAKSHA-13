@@ -1,0 +1,7 @@
+.env
+.env.gs
+gs_backend/.env.gs
+data/
+gs_backend/data/
+__pycache__/
+*.db

@@ -1,0 +1,24 @@
+# Render Blueprint: New + > Blueprint, pick this repo. Or create a Web Service by hand with the same values.
+services:
+  - type: web
+    name: gramsuraksha
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python gs_backend/gs_stdlib_server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: GS_AI_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false          # you paste it in the Render dashboard, it is never stored in the repo
+      - key: GS_ADMIN_TOKEN
+        generateValue: true  # Render creates a long random value; read it under Environment
+      - key: GS_DEVICE_ID
+        value: uno-tank-1
+      - key: GS_DEVICE_TOKEN
+        generateValue: true  # the PC bridge needs this same value (--token)
+      - key: GS_ALERTS_ENABLED
+        value: "0"

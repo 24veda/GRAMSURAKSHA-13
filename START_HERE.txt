@@ -1,0 +1,12 @@
+GRAMSURAKSHA - final package (Arduino Uno R3 + HC-05 + Groq GPT OSS 120B + Render)
+
+HOSTING ON RENDER + CONNECTING THE ARDUINO: read RENDER_ARDUINO_GUIDE.md (step by step).
+
+Run it on your own PC first (optional):
+1) Open gs_backend/.env.gs in Notepad and type your Groq key right after GROQ_API_KEY=. Save.
+2) Double-click START_SERVER.bat (Windows) or run ./start_server.sh, then open http://localhost:8000
+3) Check the AI: scroll to "GRAMSURAKSHA AI" and press "Test connection".
+Only the page, no server: open gramsuraksha.html and paste a key under "GRAMSURAKSHA AI" > "Use in this browser".
+Arduino: START_BRIDGE.bat (edit the 3 lines first).
+SECURITY: never upload a file that contains your real key (GitHub, zip, chat). On Render put the key under Environment.
+optional_esp32/ is NOT used with your Uno.

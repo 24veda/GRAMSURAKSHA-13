@@ -1,0 +1,48 @@
+FIXES in the RENDER version (this build)
+Hosting
+ - Server now listens on Render's PORT variable (before it always used 8000, so Render could not reach it).
+ - Device is re-created at every start from GS_DEVICE_ID / GS_DEVICE_TOKEN (Render's free disk is wiped on restart, which made the bridge get 401).
+ - Rate limiter uses the real visitor IP behind Render's proxy (before all visitors shared one 20/min limit).
+ - HEAD requests work (uptime monitors); optional CORS (GS_CORS_ORIGIN) if the page is on another URL; window.GS_API_BASE line in the page.
+ - render.yaml, requirements.txt, .gitignore added.
+Bridge
+ - http:// or scheme-less site addresses are upgraded to https:// (Render redirects http, and Python turns a redirected POST into a GET, so readings were lost).
+ - Wakes a sleeping free-plan service first; 40 s timeout instead of 10 s; clearer error messages. START_BRIDGE.bat added.
+Server robustness
+ - Chat request with a non-text role/city/client_context returned a broken stream; now handled. Errors after streaming starts are reported inside the stream.
+ - Files opened by load_env are closed.
+Security
+ - Your real Groq key and admin token are REMOVED from the package (they were in .env.gs). Put the key in Render > Environment.
+Tests: tests/test_gs_render.py (8 new). All 6 test files pass. Full run in real Chromium against a fake Groq server: page, live badge, chat, council, bridge, device auth.
+NOT tested here: a real call to api.groq.com, a real Render deploy, a real board/Bluetooth (no internet or hardware in the sandbox).
+
+FIXES in the FINAL version (this build)
+Groq / API key
+ - Your Groq key is in gs_backend/.env.gs and is loaded automatically at start-up (no more $env: / set commands). Real environment variables still win.
+ - Provider auto-detect: before, if GS_AI_PROVIDER was unset the server assumed Anthropic even when only a Groq key existed. It now uses whichever provider has a key (Groq first).
+ - Provider errors now say why (e.g. "HTTP 401 (Invalid API Key)", "HTTP 400 (model ... decommissioned)"); key-like text is redacted.
+ - Keys are trimmed of stray spaces/newlines.
+Backend
+ - gs_core.legacy_import: the read-only SQLite URI was wrong for Windows paths (C:\...) and paths with spaces; fixed with Path.as_uri().
+ - The database now always lives in gs_backend/data/, not in whatever folder you started the server from.
+ - Rate limiter is thread-safe and no longer grows forever.
+ - Non-string "session"/"city" in a request caused HTTP 500; now a clean 422 / ignored. Static files are closed after reading.
+ - FastAPI (gs_api.py) got the same fixes and also loads .env.gs.
+Website
+ - Council button could leave the chat stuck on "busy" if an agent call threw; fixed.
+New: START_SERVER.bat / start_server.sh, tests/test_gs_env.py (4 tests), .gitignore (keeps .env.gs and the database out of git).
+Tested here: all 5 test files, plus real Chromium against a fake Groq server (server mode, council, browser-key mode, bad key, good key).
+NOT tested here: a real call to api.groq.com (this sandbox cannot reach it), a real board, FastAPI, Twilio.
+
+FIXES in this version
+API key panel (gramsuraksha.html / static/index.html)
+ - A key pasted in the browser now wins over a key saved on the server (before, chat silently used the server key while "Test" used the browser key).
+ - Streaming parser accepts CRLF line endings; newer OpenAI models get max_completion_tokens; chat can no longer get stuck on "Thinking".
+Backend
+ - gs_alerts: a warning that becomes critical now sends immediately (was suppressed for 30 min).
+ - gs_stdlib_server: non-object JSON -> 400, bad ?limit -> 422, static path-prefix escape closed, /api/alerts/test added, startup shows saved AI key.
+ - gs_api (FastAPI): Python 3.9-safe types, bad JSON -> 400.
+ - gs_core.legacy_import: imported device now gets last_seen / shows online.
+Arduino Uno sketch
+ - Median of 5 ultrasonic pings, first reading sent immediately, MQ-7 sent as null for the 60 s warm-up, no "-0.0", optional DEBUG_RAW calibration prints.
+Not run here: FastAPI (not installable), a real board, real Groq/Anthropic/OpenAI calls.
